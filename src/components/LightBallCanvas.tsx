@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Film, ImageDown, Maximize2, Minimize2, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { SimulationParams } from '../types/simulation';
 import { exportLightBallGif } from '../utils/gifEncoder';
+import { computeDotColor } from '../utils/colorPalette';
 
 interface LightBallCanvasProps {
   params: SimulationParams;
@@ -79,7 +80,6 @@ export const LightBallCanvas: React.FC<LightBallCanvasProps> = ({
     const w = width / 2;
     const h = height / 2;
     const R = Math.min(w, h) * params.radiusRatio;
-    const B = 255;
     const N = Math.max(4, Math.round(params.pointsPerRing));
     const rings = Math.max(4, Math.round(params.rings));
     const m = params.colorFactor;
@@ -101,14 +101,12 @@ export const LightBallCanvas: React.FC<LightBallCanvasProps> = ({
       for (let step = 0; step < N; step++) {
         const d = ringD - Math.PI + (step * TAU) / N;
         const c = (k * m) / 6;
-        const r = Math.floor(c) % B;
-        const g = Math.floor(2 * c) & B;
-        const b = Math.floor(3 * c) & B;
+        const [r, g, b] = computeDotColor(c, params.colorPalette, params.customColor);
 
         const yVal = s * Math.sin(d);
         const xPos = w + R * s * Math.cos(d);
         const yPos = h + tilt * R * yVal + tiltComplement * R * cosT;
-        const circleSize = Math.max(1.2, params.baseSize + 4 * yVal);
+        const circleSize = Math.max(1.0, params.baseSize + (params.baseSize * 0.65) * yVal);
 
         dots.push({
           depth: yVal,
@@ -132,7 +130,7 @@ export const LightBallCanvas: React.FC<LightBallCanvasProps> = ({
       const radius = (dot.diameter * (Math.min(width, height) / 420)) / 2;
       ctx.fillStyle = `rgb(${dot.r}, ${dot.g}, ${dot.b})`;
       ctx.beginPath();
-      ctx.arc(dot.x, dot.y, Math.max(0.8, radius), 0, TAU);
+      ctx.arc(dot.x, dot.y, Math.max(0.55, radius), 0, TAU);
       ctx.fill();
     }
 

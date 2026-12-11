@@ -1,4 +1,5 @@
 import { SimulationParams } from '../types/simulation';
+import { computeDotColor } from './colorPalette';
 
 /**
  * Encodes RGBA frames into an animated looping GIF89a using a fixed 6x6x6 RGB
@@ -119,7 +120,8 @@ function writeShort(out: number[], val: number) {
 export async function exportLightBallGif(params: SimulationParams): Promise<Blob> {
   const size = 360;
   const frameCount = 32;
-  const delayCs = 4; // 40ms per frame (~25 fps)
+  const speedSafe = Math.max(0.4, params.speed);
+  const delayCs = Math.max(2, Math.min(8, Math.round(6 / speedSafe)));
 
   const offscreen = document.createElement('canvas');
   offscreen.width = size;
@@ -149,7 +151,6 @@ export async function exportLightBallGif(params: SimulationParams): Promise<Blob
 
   const w = size / 2;
   const R = w * params.radiusRatio;
-  const B = 255;
   const N = Math.max(4, Math.round(params.pointsPerRing));
   const rings = Math.max(4, Math.round(params.rings));
   const m = params.colorFactor;
@@ -159,7 +160,7 @@ export async function exportLightBallGif(params: SimulationParams): Promise<Blob
   const TAU = Math.PI * 2;
 
   for (let frameIdx = 0; frameIdx < frameCount; frameIdx++) {
-    // Full smooth 2*PI/N shift or full loop phase so the GIF loops cleanly
+    // Full smooth 2*PI shift so the GIF loops cleanly
     const progress = frameIdx / frameCount;
     const D = progress * TAU;
     const f = progress * N;
@@ -187,14 +188,12 @@ export async function exportLightBallGif(params: SimulationParams): Promise<Blob
       for (let step = 0; step < N; step++) {
         const d = ringD - Math.PI + (step * TAU) / N;
         const c = (k * m) / 6;
-        const r = Math.floor(c) % B;
-        const g = Math.floor(2 * c) & B;
-        const b = Math.floor(3 * c) & B;
+        const [r, g, b] = computeDotColor(c, params.colorPalette, params.customColor);
 
         const yVal = s * Math.sin(d);
         const xPos = w + R * s * Math.cos(d);
         const yPos = w + tilt * R * yVal + tiltComplement * R * cosT;
-        const circleSize = Math.max(1.5, params.baseSize + 4 * yVal);
+        const circleSize = Math.max(1.0, params.baseSize + (params.baseSize * 0.65) * yVal);
 
         dots.push({
           depth: yVal,
@@ -215,7 +214,7 @@ export async function exportLightBallGif(params: SimulationParams): Promise<Blob
       const radius = (dot.diameter * (size / 420)) / 2;
       ctx.fillStyle = `rgb(${dot.r}, ${dot.g}, ${dot.b})`;
       ctx.beginPath();
-      ctx.arc(dot.x, dot.y, Math.max(0.9, radius), 0, TAU);
+      ctx.arc(dot.x, dot.y, Math.max(0.55, radius), 0, TAU);
       ctx.fill();
     }
 

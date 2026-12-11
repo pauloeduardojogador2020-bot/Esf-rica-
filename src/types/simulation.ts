@@ -1,5 +1,7 @@
 export type CodeTarget = 'tkinter' | 'pygame' | 'turtle' | 'p5js';
 
+export type ColorPaletteId = 'rainbow' | 'christmas' | 'ocean' | 'fire' | 'custom';
+
 export interface SimulationParams {
   /** Pontos por anel de latitude (N) */
   pointsPerRing: number;
@@ -15,6 +17,10 @@ export interface SimulationParams {
   baseSize: number;
   /** Raio proporcional da esfera (porcentagem da metade da tela) */
   radiusRatio: number;
+  /** Paleta de cores ativa */
+  colorPalette: ColorPaletteId;
+  /** Cor hexadecimal usada quando colorPalette === 'custom' */
+  customColor: string;
 }
 
 export interface SimulationPreset {
@@ -24,45 +30,51 @@ export interface SimulationPreset {
 }
 
 export const DEFAULT_PARAMS: SimulationParams = {
-  pointsPerRing: 32,
-  rings: 22,
+  pointsPerRing: 36,
+  rings: 26,
   colorFactor: 18,
-  speed: 1.0,
+  speed: 2.2,
   tilt: 0.7,
-  baseSize: 5,
-  radiusRatio: 0.72,
+  baseSize: 2.8,
+  radiusRatio: 0.88,
+  colorPalette: 'rainbow',
+  customColor: '#38bdf8',
 };
 
 export const SIMULATION_PRESETS: SimulationPreset[] = [
   {
     id: 'classic',
-    label: 'Clássico (Foto)',
+    label: 'Rápida e Fina',
     params: DEFAULT_PARAMS,
   },
   {
-    id: 'spiral',
-    label: 'Espiral Densa',
+    id: 'photo',
+    label: 'Igual à Foto',
     params: {
-      pointsPerRing: 42,
-      rings: 30,
-      colorFactor: 28,
-      speed: 0.8,
+      pointsPerRing: 32,
+      rings: 22,
+      colorFactor: 18,
+      speed: 1.0,
       tilt: 0.7,
-      baseSize: 4,
-      radiusRatio: 0.75,
+      baseSize: 5.0,
+      radiusRatio: 0.72,
+      colorPalette: 'rainbow',
+      customColor: '#38bdf8',
     },
   },
   {
     id: 'festive',
-    label: 'Luzes Natalinas',
+    label: 'Natalina',
     params: {
-      pointsPerRing: 24,
-      rings: 16,
-      colorFactor: 42,
-      speed: 1.4,
-      tilt: 0.65,
-      baseSize: 6.5,
-      radiusRatio: 0.72,
+      pointsPerRing: 34,
+      rings: 24,
+      colorFactor: 26,
+      speed: 2.0,
+      tilt: 0.68,
+      baseSize: 3.2,
+      radiusRatio: 0.88,
+      colorPalette: 'christmas',
+      customColor: '#ef4444',
     },
   },
 ];
