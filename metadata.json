@@ -1,0 +1,6 @@
+{
+  "name": "Esfera Cromática — Código Python",
+  "description": "Simulação interativa da Xmas Light Ball com código completo em Python (Tkinter, Pygame e Turtle) e referência p5.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
