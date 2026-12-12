@@ -4,6 +4,7 @@ import { LightBallCanvas } from './components/LightBallCanvas';
 import { ParameterControls } from './components/ParameterControls';
 import { CodeViewer } from './components/CodeViewer';
 import { MathBreakdown } from './components/MathBreakdown';
+import { SurpriseBox } from './components/SurpriseBox';
 import {
   CodeTarget,
   DEFAULT_PARAMS,
@@ -22,6 +23,10 @@ export default function App() {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('desenho') === '1';
   });
+  const [surpriseOnly, setSurpriseOnly] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('surpresa') === '1';
+  });
   const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
@@ -29,11 +34,16 @@ export default function App() {
     const url = new URL(window.location.href);
     if (drawingOnly) {
       url.searchParams.set('desenho', '1');
+      url.searchParams.delete('surpresa');
+    } else if (surpriseOnly) {
+      url.searchParams.set('surpresa', '1');
+      url.searchParams.delete('desenho');
     } else {
       url.searchParams.delete('desenho');
+      url.searchParams.delete('surpresa');
     }
     window.history.replaceState({}, '', url.toString());
-  }, [drawingOnly]);
+  }, [drawingOnly, surpriseOnly]);
 
   const handleParamChange = <K extends keyof SimulationParams>(
     key: K,
@@ -91,6 +101,17 @@ export default function App() {
     setTimeout(() => setLinkCopied(false), 1800);
   };
 
+  if (surpriseOnly) {
+    return (
+      <div className="min-h-screen bg-[#0B0E14] text-slate-100 flex flex-col items-center justify-center px-4 py-6">
+        <SurpriseBox
+          fullscreenMode
+          onToggleFullscreen={() => setSurpriseOnly(false)}
+        />
+      </div>
+    );
+  }
+
   if (drawingOnly) {
     return (
       <div className="min-h-screen bg-black text-slate-100 flex flex-col items-center justify-center px-4 py-6 gap-4">
@@ -143,6 +164,12 @@ export default function App() {
             className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400"
           >
             <a
+              href="#surpresa"
+              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
+            >
+              Caixa Surpresa
+            </a>
+            <a
               href="#simulacao"
               className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
             >
@@ -160,12 +187,6 @@ export default function App() {
             >
               Matemática
             </a>
-            <a
-              href="#referencia"
-              className="hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              Referência
-            </a>
           </nav>
 
           <button
@@ -181,6 +202,9 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+        {/* Surprise Box for Maryah */}
+        <SurpriseBox onToggleFullscreen={() => setSurpriseOnly(true)} />
+
         {/* Intro Header */}
         <section id="simulacao" className="space-y-2 scroll-mt-20">
           <div className="flex items-center gap-2 text-xs text-slate-400">
